@@ -3,8 +3,12 @@ import sqlite3
 from functools import wraps
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 
-app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "sira-porto-uts-2026-secret")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+app = Flask(
+    __name__,
+    template_folder=os.path.join(BASE_DIR, "templates"),
+    static_folder=os.path.join(BASE_DIR, "static"),
+)
 
 if os.environ.get("VERCEL"):
     DB_NAME = "/tmp/portfolio.db"
