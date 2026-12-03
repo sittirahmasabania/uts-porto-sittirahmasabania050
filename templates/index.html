@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ profile.nickname }} — Portfolio & Dynamic CV</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Allura&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0d0c0a;
+      color: #f5f2eb;
+      overflow-x: hidden;
+    }
+    .font-display { font-family: 'Syne', sans-serif; }
+    .font-script { font-family: 'Allura', cursive; }
+    .text-outline {
+      -webkit-text-stroke: 1.5px rgba(212, 175, 118, 0.45);
+      color: transparent;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(212, 175, 118, 0.16);
+      backdrop-filter: blur(14px);
+    }
+    .glass-card:hover {
+      border-color: rgba(212, 175, 118, 0.48);
+      transform: translateY(-4px);
+    }
+    .hero-glow {
+      background: radial-gradient(circle at 50% 42%, rgba(163, 130, 84, 0.28), rgba(13, 12, 10, 0) 68%);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float { animation: floatSlow 5s ease-in-out infinite; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-300/30 selection:text-amber-100">
+
+  <!-- Navbar -->
+  <header class="fixed top-0 inset-x-0 z-50 border-b border-white/10 bg-[#0d0c0a]/80 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
+      <a href="#" class="font-display font-extrabold tracking-wider text-lg text-amber-200">
+        {{ profile.nickname|upper }}<span class="text-white">.</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-8 text-sm text-stone-300">
+        <a href="#about" class="hover:text-amber-200 transition">Tentang</a>
+        <a href="#skills" class="hover:text-amber-200 transition">Keahlian</a>
+        <a href="#projects" class="hover:text-amber-200 transition">Proyek</a>
+        <a href="#education" class="hover:text-amber-200 transition">Pendidikan</a>
+      </nav>
+      <a href="{{ url_for('dashboard' if session.get('logged_in') else 'login') }}"
+         class="px-4 py-2 rounded-full text-xs font-semibold tracking-wide bg-amber-200 text-stone-950 hover:bg-amber-100 transition">
+        {{ 'Dashboard Admin' if session.get('logged_in') else 'Kelola Porto' }}
+      </a>
+    </div>
+  </header>
+
+  <!-- Hero Editorial Poster Style -->
+  <section class="relative min-h-screen pt-28 pb-16 px-5 flex flex-col justify-center items-center hero-glow">
+    <div class="max-w-5xl w-full mx-auto relative flex flex-col items-center text-center">
+
+      <!-- Script Accent -->
+      <span class="font-script text-4xl sm:text-5xl text-amber-200/90 -mb-3 sm:-mb-5 z-20 select-none">
+        creative informatics
+      </span>
+
+      <!-- Stacked Editorial Typography + Portrait Overlay -->
+      <div class="relative w-full flex flex-col items-center justify-center my-2">
+        <h1 class="font-display font-extrabold text-6xl sm:text-8xl md:text-9xl tracking-tight leading-none text-white select-none z-10">
+          PORT
+        </h1>
+        <div class="relative flex items-center justify-center w-full">
+          <span class="font-display font-extrabold text-6xl sm:text-8xl md:text-9xl tracking-tight leading-none text-white select-none z-10">
+            FO<span class="text-outline">L</span>IO
+          </span>
+
+          <!-- Floating Portrait Card -->
+          <div class="relative -mx-4 sm:-mx-6 z-20 animate-float">
+            <div class="w-40 h-52 sm:w-52 sm:h-64 md:w-60 md:h-72 rounded-2xl overflow-hidden border-2 border-amber-200/40 shadow-[0_20px_60px_rgba(0,0,0,0.85)] bg-stone-900">
+              <img src="{{ profile.photo_url }}" alt="{{ profile.full_name }}"
+                   class="w-full h-full object-cover object-top hover:scale-105 transition duration-500" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Identity & Quote -->
+      <div class="mt-8 max-w-2xl z-20">
+        <p class="text-xs uppercase tracking-[0.28em] text-amber-300/90 font-semibold">
+          {{ profile.role }}
+        </p>
+        <h2 class="mt-2 text-2xl sm:text-3xl font-bold text-white">
+          {{ profile.full_name }}
+        </h2>
+        <p class="mt-3 text-sm sm:text-base text-stone-300 italic">
+          “{{ profile.tagline }}”
+        </p>
+
+        <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <a href="#projects"
+             class="px-6 py-3 rounded-full bg-amber-200 text-stone-950 font-semibold text-sm hover:bg-amber-100 transition">
+            Lihat Karya
+          </a>
+          <a href="{{ profile.github }}" target="_blank" rel="noopener"
+             class="px-6 py-3 rounded-full border border-amber-200/40 text-amber-100 font-semibold text-sm hover:bg-amber-200/10 transition">
+            GitHub Profile ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Bottom Corner Metadata -->
+      <div class="w-full mt-14 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-400">
+        <span>{{ profile.location }}</span>
+        <span>{{ profile.email }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="py-20 px-5">
+    <div class="max-w-5xl mx-auto glass-card rounded-3xl p-8 sm:p-12 transition duration-300">
+      <span class="text-xs uppercase tracking-[0.25em] text-amber-300">01 / Tentang Saya</span>
+      <h3 class="mt-2 font-display text-2xl sm:text-3xl font-bold text-white">Profil Singkat</h3>
+      <p class="mt-4 text-stone-300 leading-relaxed text-base sm:text-lg">
+        {{ profile.bio }}
+      </p>
+    </div>
+  </section>
+
+  <!-- Skills Section -->
+  <section id="skills" class="py-16 px-5">
+    <div class="max-w-5xl mx-auto">
+      <div class="mb-10">
+        <span class="text-xs uppercase tracking-[0.25em] text-amber-300">02 / Kompetensi</span>
+        <h3 class="mt-2 font-display text-2xl sm:text-3xl font-bold text-white">Keahlian Teknis</h3>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {% for skill in skills %}
+        <div class="glass-card rounded-2xl p-6 transition duration-300">
+          <div class="flex items-center justify-between">
+            <span class="text-xs px-2.5 py-1 rounded-full bg-amber-200/10 text-amber-200 border border-amber-200/20">
+              {{ skill.category }}
+            </span>
+            <span class="text-sm font-bold text-amber-200">{{ skill.level }}%</span>
+          </div>
+          <h4 class="mt-4 text-lg font-semibold text-white">{{ skill.name }}</h4>
+          <div class="mt-3 w-full h-2 rounded-full bg-white/10 overflow-hidden">
+            <div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-200"
+                 style="width:  (skill level ) "></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects Section -->
+  <section id="projects" class="py-16 px-5">
+    <div class="max-w-5xl mx-auto">
+      <div class="mb-10">
+        <span class="text-xs uppercase tracking-[0.25em] text-amber-300">03 / Portofolio</span>
+        <h3 class="mt-2 font-display text-2xl sm:text-3xl font-bold text-white">Proyek Terpilih</h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {% for project in projects %}
+        <article class="glass-card rounded-2xl p-6 flex flex-col justify-between transition duration-300">
+          <div>
+            <span class="text-xs uppercase tracking-wider text-amber-300 font-semibold">
+              {{ project.category }}
+            </span>
+            <h4 class="mt-2 text-xl font-bold text-white">{{ project.title }}</h4>
+            <p class="mt-3 text-sm text-stone-300 leading-relaxed">
+              {{ project.description }}
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-white/10">
+            <p class="text-xs text-stone-400">{{ project.tech_stack }}</p>
+            {% if project.demo_url and project.demo_url != '#' %}
+            <div class="flex items-center gap-4 text-xs font-semibold">
+              <a href="{{ project.demo_url }}" target="_blank" rel="noopener"
+                 class="text-amber-200 hover:underline">Live Demo ↗</a>
+            </div>
+            {% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Education Section -->
+  <section id="education" class="py-16 px-5">
+    <div class="max-w-5xl mx-auto">
+      <div class="mb-10">
+        <span class="text-xs uppercase tracking-[0.25em] text-amber-300">04 / Akademik</span>
+        <h3 class="mt-2 font-display text-2xl sm:text-3xl font-bold text-white">Riwayat Pendidikan</h3>
+      </div>
+
+      <div class="space-y-4">
+        {% for edu in education %}
+        <div class="glass-card rounded-2xl p-6 sm:p-8 transition duration-300">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h4 class="text-lg sm:text-xl font-bold text-white">{{ edu.institution }}</h4>
+              <p class="text-amber-200 text-sm font-medium">{{ edu.major }}</p>
+            </div>
+            <span class="text-xs px-3 py-1 rounded-full bg-white/5 border border-white/10 text-stone-300 w-fit">
+              {{ edu.period }}
+            </span>
+          </div>
+          <p class="mt-3 text-sm text-stone-300 leading-relaxed">{{ edu.description }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer & End Logo -->
+  <footer class="mt-16 py-12 px-5 border-t border-white/10 text-center">
+    <div class="max-w-4xl mx-auto flex flex-col items-center">
+      <div class="w-12 h-12 rounded-2xl bg-amber-200 text-stone-950 font-display font-extrabold text-xl flex items-center justify-center shadow-lg">
+        SR
+      </div>
+      <p class="mt-4 font-display font-bold text-lg text-white">{{ profile.full_name }}</p>
+      <p class="mt-1 text-xs text-stone-400">Built with Python Flask & Dynamic CRUD Engine • 2026</p>
+    </div>
+  </footer>
+
+  <script>
+/* cursor-fx.js — pengikut kursor + percikan cahaya saat klik */
+(function () {
+  // Nonaktif di layar sentuh & jika user minta animasi dikurangi
+  // Hanya nonaktif di perangkat yang benar-benar sentuh saja (HP/tablet)
+  if (window.matchMedia("(hover: none) and (pointer: coarse)").matches) return;
+  if (document.querySelector(".cfx-dot")) return;
+
+  var COLORS = ["#fde68a", "#fcd34d", "#fbbf24", "#fff7d6", "#d4af76"];
+
+  // ---- Style ----
+  var css = document.createElement("style");
+  css.textContent =
+    ".cfx-dot,.cfx-ring{position:fixed;top:0;left:0;pointer-events:none;z-index:99999;border-radius:50%;will-change:transform;opacity:0;transition:opacity .25s}" +
+    ".cfx-dot{width:8px;height:8px;margin:-4px 0 0 -4px;background:#fde68a;box-shadow:0 0 14px 4px rgba(252,211,77,.55)}" +
+    ".cfx-ring{width:38px;height:38px;margin:-19px 0 0 -19px;border:1.5px solid rgba(252,211,77,.55);" +
+    "transition:opacity .25s,width .25s,height .25s,margin .25s,background .25s,border-color .25s}" +
+    ".cfx-ring.cfx-hover{width:60px;height:60px;margin:-30px 0 0 -30px;background:rgba(252,211,77,.10);border-color:rgba(253,230,138,.9)}" +
+    ".cfx-ring.cfx-down{width:26px;height:26px;margin:-13px 0 0 -13px}" +
+    ".cfx-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99998}";
+  document.head.appendChild(css);
+
+  // ---- Elemen ----
+  var dot = document.createElement("div"); dot.className = "cfx-dot";
+  var ring = document.createElement("div"); ring.className = "cfx-ring";
+  var canvas = document.createElement("canvas"); canvas.className = "cfx-canvas";
+  document.body.appendChild(canvas); document.body.appendChild(ring); document.body.appendChild(dot);
+  console.log("cursor-fx aktif");
+  var ctx = canvas.getContext("2d");
+
+  function resize() {
+    var d = window.devicePixelRatio || 1;
+    canvas.width = innerWidth * d; canvas.height = innerHeight * d;
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  resize(); addEventListener("resize", resize);
+
+  // ---- Posisi kursor ----
+  var mx = innerWidth / 2, my = innerHeight / 2;   // posisi mouse
+  var rx = mx, ry = my;                            // posisi ring (tertinggal / smooth)
+  var shown = false, lastTrail = 0;
+
+  var sparks = [];   // partikel percikan & jejak
+  var ripples = [];  // gelombang air
+
+  addEventListener("mousemove", function (e) {
+    mx = e.clientX; my = e.clientY;
+    if (!shown) { shown = true; rx = mx; ry = my; dot.style.opacity = ring.style.opacity = 1; }
+    // jejak cahaya halus
+    var now = performance.now();
+    if (now - lastTrail > 28) {
+      lastTrail = now;
+      sparks.push({ x: mx, y: my, vx: (Math.random() - .5) * .4, vy: (Math.random() - .5) * .4,
+        life: 1, decay: .035, size: 2 + Math.random() * 2, color: COLORS[(Math.random() * COLORS.length) | 0], trail: true });
+    }
+  });
+  document.addEventListener("mouseleave", function () { dot.style.opacity = ring.style.opacity = 0; shown = false; });
+
+  // Efek membesar saat hover elemen interaktif
+  var INTERACTIVE = "a,button,input,textarea,select,label,[role=button]";
+  document.addEventListener("mouseover", function (e) {
+    ring.classList.toggle("cfx-hover", !!(e.target.closest && e.target.closest(INTERACTIVE)));
+  });
+
+  // ---- Klik: percikan air / cahaya ----
+  addEventListener("mousedown", function (e) {
+    ring.classList.add("cfx-down");
+    ripples.push({ x: e.clientX, y: e.clientY, r: 4, max: 70, life: 1 });
+    ripples.push({ x: e.clientX, y: e.clientY, r: 0, max: 110, life: 1, delay: 6 });
+    var n = 18;
+    for (var i = 0; i < n; i++) {
+      var a = (Math.PI * 2 * i) / n + Math.random() * .4;
+      var s = 1.5 + Math.random() * 3.5;
+      sparks.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * s, vy: Math.sin(a) * s - .6,
+        life: 1, decay: .018 + Math.random() * .02, size: 1.5 + Math.random() * 3.5,
+        color: COLORS[(Math.random() * COLORS.length) | 0], g: .06 });
+    }
+  });
+  addEventListener("mouseup", function () { ring.classList.remove("cfx-down"); });
+
+  // ---- Loop animasi ----
+  function frame() {
+    // dot menempel, ring mengikuti dengan delay
+    rx += (mx - rx) * .16; ry += (my - ry) * .16;
+    dot.style.transform = "translate3d(" + mx + "px," + my + "px,0)";
+    ring.style.transform = "translate3d(" + rx + "px," + ry + "px,0)";
+
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.globalCompositeOperation = "lighter";
+
+    // gelombang air
+    for (var i = ripples.length - 1; i >= 0; i--) {
+      var p = ripples[i];
+      if (p.delay > 0) { p.delay--; continue; }
+      p.r += (p.max - p.r) * .09; p.life -= .026;
+      if (p.life <= 0) { ripples.splice(i, 1); continue; }
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(253,224,130," + (p.life * .7) + ")";
+      ctx.lineWidth = 2 * p.life + .5; ctx.stroke();
+    }
+
+    // percikan & jejak
+    for (var j = sparks.length - 1; j >= 0; j--) {
+      var s = sparks[j];
+      s.x += s.vx; s.y += s.vy; if (s.g) s.vy += s.g; s.vx *= .98;
+      s.life -= s.decay;
+      if (s.life <= 0) { sparks.splice(j, 1); continue; }
+      ctx.globalAlpha = s.life;
+      ctx.shadowBlur = 12; ctx.shadowColor = s.color; ctx.fillStyle = s.color;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.size * (s.trail ? s.life : 1), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+  </script>
+  <!-- ===== DECOR FX: bintang, komet, lentera & hewan ===== -->
+  <style>
+    .glass-card { position: relative; }
+    .fx-sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+    .fx-lantern { position: absolute; top: 0; left: 50%; margin-left: -10px; z-index: 3; pointer-events: none;
+      transform-origin: 50% 0; animation: fxSway 4.2s ease-in-out infinite;
+      filter: drop-shadow(0 0 7px rgba(251,191,36,.75)); }
+    .fx-lantern .flame { animation: fxFlick 1.6s ease-in-out infinite; transform-origin: center; }
+    @keyframes fxSway { 0%,100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+    @keyframes fxFlick { 0%,100% { opacity: .95; } 35% { opacity: .55; } 65% { opacity: 1; } }
+    .fx-animal { position: absolute; right: 18px; top: -16px; font-size: 24px; line-height: 1; z-index: 4;
+      pointer-events: none; animation: fxBob 3.4s ease-in-out infinite; }
+    .glass-card:hover .fx-animal { animation: fxHop .55s ease-in-out infinite; }
+    @keyframes fxBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    @keyframes fxHop { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px) rotate(-6deg); } }
+    .fx-butterfly { position: fixed; top: 0; left: 0; font-size: 22px; z-index: 5; pointer-events: none; will-change: transform; }
+  </style>
+  <script>
+  (function () {
+    // ---------- 1. Langit: bintang, kunang-kunang, komet ----------
+    var cv = document.createElement("canvas"); cv.className = "fx-sky"; document.body.appendChild(cv);
+    var c = cv.getContext("2d"), W, H, stars = [], flies = [], comets = [];
+    function resize() {
+      var d = window.devicePixelRatio || 1; W = innerWidth; H = innerHeight;
+      cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0);
+      stars = []; for (var i = 0; i < Math.round(W * H / 9000); i++)
+        stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.3 + .3, p: Math.random() * 6.28, s: .01 + Math.random() * .03 });
+      flies = []; for (var j = 0; j < 22; j++)
+        flies.push({ x: Math.random() * W, y: Math.random() * H, a: Math.random() * 6.28, p: Math.random() * 6.28 });
+    }
+    resize(); addEventListener("resize", resize);
+
+    function spawnComet(big) {
+      var sp = (big ? 9 : 6) + Math.random() * 5;
+      comets.push({ x: Math.random() * W * 1.1 + W * .1, y: -30, vx: -sp * .62, vy: sp * .78,
+        len: big ? 230 : 130, w: big ? 2.6 : 1.5, life: 1 });
+    }
+    function loop() { spawnComet(Math.random() < .25); setTimeout(loop, 1800 + Math.random() * 3200); }
+    setTimeout(function(){ spawnComet(true); }, 600); setTimeout(loop, 2000);
+    setInterval(function () { for (var k = 0; k < 3; k++) setTimeout(function(){ spawnComet(false); }, k * 250); }, 14000);
+
+    (function draw() {
+      c.clearRect(0, 0, W, H);
+      stars.forEach(function (s) {
+        s.p += s.s; c.globalAlpha = .35 + .65 * Math.abs(Math.sin(s.p));
+        c.fillStyle = "#fff7d6"; c.beginPath(); c.arc(s.x, s.y, s.r, 0, 6.28); c.fill();
+      });
+      flies.forEach(function (f) {
+        f.a += (Math.random() - .5) * .25; f.x += Math.cos(f.a) * .35; f.y += Math.sin(f.a) * .35; f.p += .03;
+        if (f.x < 0) f.x = W; if (f.x > W) f.x = 0; if (f.y < 0) f.y = H; if (f.y > H) f.y = 0;
+        c.globalAlpha = .25 + .6 * Math.abs(Math.sin(f.p)); c.shadowBlur = 14; c.shadowColor = "#d9f99d";
+        c.fillStyle = "#ecfccb"; c.beginPath(); c.arc(f.x, f.y, 1.8, 0, 6.28); c.fill(); c.shadowBlur = 0;
+      });
+      for (var i = comets.length - 1; i >= 0; i--) {
+        var m = comets[i]; m.x += m.vx; m.y += m.vy;
+        if (m.y > H + 60 || m.x < -300) { comets.splice(i, 1); continue; }
+        var n = Math.hypot(m.vx, m.vy), tx = m.x - m.vx / n * m.len, ty = m.y - m.vy / n * m.len;
+        var g = c.createLinearGradient(m.x, m.y, tx, ty);
+        g.addColorStop(0, "rgba(255,247,214,1)"); g.addColorStop(.4, "rgba(252,211,77,.45)"); g.addColorStop(1, "rgba(252,211,77,0)");
+        c.globalAlpha = 1; c.strokeStyle = g; c.lineWidth = m.w; c.lineCap = "round";
+        c.beginPath(); c.moveTo(m.x, m.y); c.lineTo(tx, ty); c.stroke();
+        c.shadowBlur = 18; c.shadowColor = "#fcd34d"; c.fillStyle = "#fffbe6";
+        c.beginPath(); c.arc(m.x, m.y, m.w + .8, 0, 6.28); c.fill(); c.shadowBlur = 0;
+      }
+      c.globalAlpha = 1; requestAnimationFrame(draw);
+    })();
+
+    // ---------- 2. Lentera & hewan di setiap card ----------
+    var animals = ["🐱", "🐰", "🦊", "🦉", "🐸", "🐦", "🐻", "🐼", "🐧", "🐹"];
+    var lantern = '<svg viewBox="0 0 24 34" width="20" height="28">' +
+      '<line x1="12" y1="0" x2="12" y2="7" stroke="#d4af76" stroke-width="1.2"/>' +
+      '<rect x="7" y="7" width="10" height="3" rx="1.2" fill="#b45309"/>' +
+      '<path d="M6 10.5 Q2.5 19 7.5 27 H16.5 Q21.5 19 18 10.5 Z" fill="#f59e0b"/>' +
+      '<ellipse class="flame" cx="12" cy="19" rx="4.2" ry="6" fill="#fff3c4"/>' +
+      '<rect x="7.5" y="27" width="9" height="2.5" rx="1" fill="#b45309"/>' +
+      '<line x1="12" y1="29.5" x2="12" y2="33" stroke="#ef4444" stroke-width="1.4"/></svg>';
+    document.querySelectorAll(".glass-card").forEach(function (card, i) {
+      var l = document.createElement("div"); l.className = "fx-lantern"; l.innerHTML = lantern;
+      l.style.animationDelay = (-Math.random() * 4) + "s"; card.appendChild(l);
+      var a = document.createElement("div"); a.className = "fx-animal"; a.textContent = animals[i % animals.length];
+      a.style.animationDelay = (-Math.random() * 3) + "s"; card.appendChild(a);
+    });
+
+    // ---------- 3. Kupu-kupu terbang melintasi layar ----------
+    var bf = [];
+    for (var b = 0; b < 4; b++) {
+      var el = document.createElement("div"); el.className = "fx-butterfly"; el.textContent = "🦋"; document.body.appendChild(el);
+      bf.push({ el: el, x: Math.random() * innerWidth, y: 120 + Math.random() * (innerHeight - 200),
+        v: (.5 + Math.random() * .8) * (Math.random() < .5 ? -1 : 1), amp: 30 + Math.random() * 40, t: Math.random() * 10, base: 0 });
+      bf[b].base = bf[b].y;
+    }
+    (function fly() {
+      bf.forEach(function (o) {
+        o.t += .03; o.x += o.v;
+        if (o.x > innerWidth + 40) o.x = -40; if (o.x < -40) o.x = innerWidth + 40;
+        var y = o.base + Math.sin(o.t) * o.amp, flap = 1 + Math.sin(o.t * 9) * .25;
+        o.el.style.transform = "translate(" + o.x + "px," + y + "px) scale(" + (o.v < 0 ? -flap : flap) + "," + 1 + ")";
+      });
+      requestAnimationFrame(fly);
+    })();
+  })();
+  </script>
+</body>
+</html>

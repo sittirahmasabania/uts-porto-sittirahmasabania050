@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard CRUD — Portofolio Dinamis</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>body { font-family: 'Plus Jakarta Sans', sans-serif; background: #0d0c0a; color: #f5f2eb; }</style>
+</head>
+<body class="min-h-screen pb-16">
+
+  <!-- Header -->
+  <header class="border-b border-white/10 bg-black/40 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
+      <h1 class="font-bold text-amber-200">Admin Dashboard • CRUD Portofolio</h1>
+      <div class="flex items-center gap-3">
+        <a href="{{ url_for('index') }}" class="px-3 py-1.5 rounded-lg border border-white/15 text-xs hover:bg-white/5">
+          Lihat Web Publik ↗
+        </a>
+        <a href="{{ url_for('logout') }}" class="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-200 border border-red-400/30 text-xs hover:bg-red-500/30">
+          Keluar
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-5 mt-8 space-y-10">
+
+    <!-- Flash Alerts -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="space-y-2">
+          {% for cat, msg in messages %}
+            <div class="p-3.5 rounded-xl text-sm {{ 'bg-red-500/20 text-red-200 border border-red-400/30' if cat == 'error' else 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/30' }}">
+              {{ msg }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- 1. UPDATE PROFIL UTAMA -->
+    <section class="rounded-3xl border border-white/10 bg-white/[0.03] p-6 sm:p-8">
+      <h2 class="text-lg font-bold text-amber-200 mb-4">1. Update Profil & Foto Utama</h2>
+      <form action="{{ url_for('update_profile') }}" method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+        <div>
+          <label class="block text-xs text-stone-400 mb-1">Nama Lengkap</label>
+          <input type="text" name="full_name" value="{{ profile.full_name }}" required class="w-full px-3.5 py-2 rounded-xl bg-black/50 border border-white/15" />
+        </div>
+        <div>
+          <label class="block text-xs text-stone-400 mb-1">Nama Panggilan / Brand</label>
+          <input type="text" name="nickname" value="{{ profile.nickname }}" required class="w-full px-3.5 py-2 rounded-xl bg-black/50 border border-white/15" />
+        </div>
+        <div>
+          <label class="block text-xs text-stone-400 mb-1">Role / Headline</label>
+          <input type="text" name="role" value="{{ profile.role }}" required class="w-full px-3.5 py-2 rounded-xl bg-black/50 border border-white/15" />
+        </div>
+        <div>
+          <label class="block text-xs text-stone-400 mb-1">Lokasi</label>
+          <input type="text" name="location" value="{{ profile.location }}" required class="w-full px-3.5 py-2 rounded-xl bg-black/50 border border-white/15" />
+        </div>
+        <div>
+          <label class="block text-xs text-stone-400 mb-1">Email</label>
+          <input type="email" name="email" value="{{ profile.email }}" required class="w-full px-3.5 py-2 rounded-xl bg-black/50 border border-white/15" />
+        </div>
+        <div>
+          <label class="block text-xs text-stone-400 mb-1">Link GitHub</label>
+          <input type="url" name="github" value="{{ profile.github }}" required class="w-full px-3.5 py-2 rounded-xl bg-black/50 border border-white/15" />
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs text-stone-400 mb-1">URL Foto Profil (atau path static/foto.jpg)</label>
+          <input type="text" name="photo_url" value="{{ profile.photo_url }}" required class="w-full px-3.5 py-2 rounded-xl bg-black/50 border border-white/15" />
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs text-stone-400 mb-1">Quote / Tagline</label>
+          <input type="text" name="tagline" value="{{ profile.tagline }}" required class="w-full px-3.5 py-2 rounded-xl bg-black/50 border border-white/15" />
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs text-stone-400 mb-1">Deskripsi Tentang Saya</label>
+          <textarea name="bio" rows="3" required class="w-full px-3.5 py-2 rounded-xl bg-black/50 border border-white/15">{{ profile.bio }}</textarea>
+        </div>
+        <div class="md:col-span-2">
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-200 text-stone-950 font-semibold text-xs hover:bg-amber-100">
+            Simpan Perubahan Profil
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 2. CRUD SKILLS -->
+    <section class="rounded-3xl border border-white/10 bg-white/[0.03] p-6 sm:p-8">
+      <h2 class="text-lg font-bold text-amber-200 mb-4">2. Kelola Data Skills (CRUD)</h2>
+
+      <form action="{{ url_for('add_skill') }}" method="POST" class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-6 text-sm">
+        <input type="text" name="name" placeholder="Nama Skill (misal: Python)" required class="px-3.5 py-2 rounded-xl bg-black/50 border border-white/15" />
+        <input type="text" name="category" placeholder="Kategori (Backend/Frontend)" required class="px-3.5 py-2 rounded-xl bg-black/50 border border-white/15" />
+        <input type="number" name="level" min="1" max="100" placeholder="Level (1-100)" required class="px-3.5 py-2 rounded-xl bg-black/50 border border-white/15" />
+        <button type="submit" class="px-4 py-2 rounded-xl bg-amber-200 text-stone-950 font-semibold text-xs hover:bg-amber-100">
+          + Tambah Skill
+        </button>
+      </form>
+
+      <div class="space-y-3">
+        {% for s in skills %}
+        <div class="p-4 rounded-2xl bg-black/40 border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <form action="{{ url_for('edit_skill', skill_id=s.id) }}" method="POST" class="flex-1 grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+            <input type="text" name="name" value="{{ s.name }}" required class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10" />
+            <input type="text" name="category" value="{{ s.category }}" required class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10" />
+            <input type="number" name="level" min="1" max="100" value="{{ s.level }}" required class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10" />
+            <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 font-semibold">
+              Update
+            </button>
+          </form>
+          <form action="{{ url_for('delete_skill', skill_id=s.id) }}" method="POST" onsubmit="return confirm('Hapus skill ini?')">
+            <button type="submit" class="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-200 border border-red-400/30 text-xs font-semibold">
+              Hapus
+            </button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- 3. CRUD PROJECTS -->
+    <section class="rounded-3xl border border-white/10 bg-white/[0.03] p-6 sm:p-8">
+      <h2 class="text-lg font-bold text-amber-200 mb-4">3. Kelola Proyek Portofolio (CRUD)</h2>
+
+      <form action="{{ url_for('add_project') }}" method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6 text-sm">
+        <input type="text" name="title" placeholder="Judul Proyek" required class="px-3.5 py-2 rounded-xl bg-black/50 border border-white/15" />
+        <input type="text" name="category" placeholder="Kategori (Web Design / Backend)" required class="px-3.5 py-2 rounded-xl bg-black/50 border border-white/15" />
+        <input type="text" name="tech_stack" placeholder="Tech Stack (Python, Flask, Tailwind)" required class="px-3.5 py-2 rounded-xl bg-black/50 border border-white/15" />
+        <input type="text" name="repo_url" placeholder="Link GitHub Repo" class="px-3.5 py-2 rounded-xl bg-black/50 border border-white/15" />
+        <input type="text" name="demo_url" placeholder="Link Live Demo (opsional)" class="px-3.5 py-2 rounded-xl bg-black/50 border border-white/15 md:col-span-2" />
+        <textarea name="description" rows="2" placeholder="Deskripsi singkat proyek" required class="px-3.5 py-2 rounded-xl bg-black/50 border border-white/15 md:col-span-2"></textarea>
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-amber-200 text-stone-950 font-semibold text-xs hover:bg-amber-100 md:col-span-2">
+          + Tambah Proyek
+        </button>
+      </form>
+
+      <div class="space-y-4">
+        {% for p in projects %}
+        <div class="p-4 rounded-2xl bg-black/40 border border-white/10 space-y-3">
+          <form action="{{ url_for('edit_project', project_id=p.id) }}" method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+            <input type="text" name="title" value="{{ p.title }}" required class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10" />
+            <input type="text" name="category" value="{{ p.category }}" required class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10" />
+            <input type="text" name="tech_stack" value="{{ p.tech_stack }}" required class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10" />
+            <input type="text" name="repo_url" value="{{ p.repo_url }}" class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10" />
+            <input type="text" name="demo_url" value="{{ p.demo_url }}" class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 md:col-span-2" />
+            <textarea name="description" rows="2" required class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 md:col-span-2">{{ p.description }}</textarea>
+            <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 font-semibold">
+              Simpan Update Proyek
+            </button>
+          </form>
+          <form action="{{ url_for('delete_project', project_id=p.id) }}" method="POST" onsubmit="return confirm('Hapus proyek ini?')">
+            <button type="submit" class="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-200 border border-red-400/30 text-xs font-semibold">
+              Hapus Proyek
+            </button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- 4. CRUD EDUCATION -->
+    <section class="rounded-3xl border border-white/10 bg-white/[0.03] p-6 sm:p-8">
+      <h2 class="text-lg font-bold text-amber-200 mb-4">4. Kelola Riwayat Pendidikan (CRUD)</h2>
+
+      <form action="{{ url_for('add_education') }}" method="POST" class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6 text-sm">
+        <input type="text" name="institution" placeholder="Nama Kampus / Sekolah" required class="px-3.5 py-2 rounded-xl bg-black/50 border border-white/15" />
+        <input type="text" name="major" placeholder="Jurusan / Program Studi" required class="px-3.5 py-2 rounded-xl bg-black/50 border border-white/15" />
+        <input type="text" name="period" placeholder="Periode (2025 - Sekarang)" required class="px-3.5 py-2 rounded-xl bg-black/50 border border-white/15" />
+        <textarea name="description" rows="2" placeholder="Keterangan singkat" required class="px-3.5 py-2 rounded-xl bg-black/50 border border-white/15 md:col-span-3"></textarea>
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-amber-200 text-stone-950 font-semibold text-xs hover:bg-amber-100 md:col-span-3">
+          + Tambah Pendidikan
+        </button>
+      </form>
+
+      <div class="space-y-4">
+        {% for e in education %}
+        <div class="p-4 rounded-2xl bg-black/40 border border-white/10 space-y-3">
+          <form action="{{ url_for('edit_education', edu_id=e.id) }}" method="POST" class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
+            <input type="text" name="institution" value="{{ e.institution }}" required class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10" />
+            <input type="text" name="major" value="{{ e.major }}" required class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10" />
+            <input type="text" name="period" value="{{ e.period }}" required class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10" />
+            <textarea name="description" rows="2" required class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 md:col-span-3">{{ e.description }}</textarea>
+            <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 font-semibold">
+              Simpan Update Pendidikan
+            </button>
+          </form>
+          <form action="{{ url_for('delete_education', edu_id=e.id) }}" method="POST" onsubmit="return confirm('Hapus riwayat pendidikan ini?')">
+            <button type="submit" class="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-200 border border-red-400/30 text-xs font-semibold">
+              Hapus Pendidikan
+            </button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+  </main>
+  <script>
+/* cursor-fx.js — pengikut kursor + percikan cahaya saat klik */
+(function () {
+  // Nonaktif di layar sentuh & jika user minta animasi dikurangi
+  // Hanya nonaktif di perangkat yang benar-benar sentuh saja (HP/tablet)
+  if (window.matchMedia("(hover: none) and (pointer: coarse)").matches) return;
+  if (document.querySelector(".cfx-dot")) return;
+
+  var COLORS = ["#fde68a", "#fcd34d", "#fbbf24", "#fff7d6", "#d4af76"];
+
+  // ---- Style ----
+  var css = document.createElement("style");
+  css.textContent =
+    ".cfx-dot,.cfx-ring{position:fixed;top:0;left:0;pointer-events:none;z-index:99999;border-radius:50%;will-change:transform;opacity:0;transition:opacity .25s}" +
+    ".cfx-dot{width:8px;height:8px;margin:-4px 0 0 -4px;background:#fde68a;box-shadow:0 0 14px 4px rgba(252,211,77,.55)}" +
+    ".cfx-ring{width:38px;height:38px;margin:-19px 0 0 -19px;border:1.5px solid rgba(252,211,77,.55);" +
+    "transition:opacity .25s,width .25s,height .25s,margin .25s,background .25s,border-color .25s}" +
+    ".cfx-ring.cfx-hover{width:60px;height:60px;margin:-30px 0 0 -30px;background:rgba(252,211,77,.10);border-color:rgba(253,230,138,.9)}" +
+    ".cfx-ring.cfx-down{width:26px;height:26px;margin:-13px 0 0 -13px}" +
+    ".cfx-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99998}";
+  document.head.appendChild(css);
+
+  // ---- Elemen ----
+  var dot = document.createElement("div"); dot.className = "cfx-dot";
+  var ring = document.createElement("div"); ring.className = "cfx-ring";
+  var canvas = document.createElement("canvas"); canvas.className = "cfx-canvas";
+  document.body.appendChild(canvas); document.body.appendChild(ring); document.body.appendChild(dot);
+  console.log("cursor-fx aktif");
+  var ctx = canvas.getContext("2d");
+
+  function resize() {
+    var d = window.devicePixelRatio || 1;
+    canvas.width = innerWidth * d; canvas.height = innerHeight * d;
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  resize(); addEventListener("resize", resize);
+
+  // ---- Posisi kursor ----
+  var mx = innerWidth / 2, my = innerHeight / 2;   // posisi mouse
+  var rx = mx, ry = my;                            // posisi ring (tertinggal / smooth)
+  var shown = false, lastTrail = 0;
+
+  var sparks = [];   // partikel percikan & jejak
+  var ripples = [];  // gelombang air
+
+  addEventListener("mousemove", function (e) {
+    mx = e.clientX; my = e.clientY;
+    if (!shown) { shown = true; rx = mx; ry = my; dot.style.opacity = ring.style.opacity = 1; }
+    // jejak cahaya halus
+    var now = performance.now();
+    if (now - lastTrail > 28) {
+      lastTrail = now;
+      sparks.push({ x: mx, y: my, vx: (Math.random() - .5) * .4, vy: (Math.random() - .5) * .4,
+        life: 1, decay: .035, size: 2 + Math.random() * 2, color: COLORS[(Math.random() * COLORS.length) | 0], trail: true });
+    }
+  });
+  document.addEventListener("mouseleave", function () { dot.style.opacity = ring.style.opacity = 0; shown = false; });
+
+  // Efek membesar saat hover elemen interaktif
+  var INTERACTIVE = "a,button,input,textarea,select,label,[role=button]";
+  document.addEventListener("mouseover", function (e) {
+    ring.classList.toggle("cfx-hover", !!(e.target.closest && e.target.closest(INTERACTIVE)));
+  });
+
+  // ---- Klik: percikan air / cahaya ----
+  addEventListener("mousedown", function (e) {
+    ring.classList.add("cfx-down");
+    ripples.push({ x: e.clientX, y: e.clientY, r: 4, max: 70, life: 1 });
+    ripples.push({ x: e.clientX, y: e.clientY, r: 0, max: 110, life: 1, delay: 6 });
+    var n = 18;
+    for (var i = 0; i < n; i++) {
+      var a = (Math.PI * 2 * i) / n + Math.random() * .4;
+      var s = 1.5 + Math.random() * 3.5;
+      sparks.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * s, vy: Math.sin(a) * s - .6,
+        life: 1, decay: .018 + Math.random() * .02, size: 1.5 + Math.random() * 3.5,
+        color: COLORS[(Math.random() * COLORS.length) | 0], g: .06 });
+    }
+  });
+  addEventListener("mouseup", function () { ring.classList.remove("cfx-down"); });
+
+  // ---- Loop animasi ----
+  function frame() {
+    // dot menempel, ring mengikuti dengan delay
+    rx += (mx - rx) * .16; ry += (my - ry) * .16;
+    dot.style.transform = "translate3d(" + mx + "px," + my + "px,0)";
+    ring.style.transform = "translate3d(" + rx + "px," + ry + "px,0)";
+
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.globalCompositeOperation = "lighter";
+
+    // gelombang air
+    for (var i = ripples.length - 1; i >= 0; i--) {
+      var p = ripples[i];
+      if (p.delay > 0) { p.delay--; continue; }
+      p.r += (p.max - p.r) * .09; p.life -= .026;
+      if (p.life <= 0) { ripples.splice(i, 1); continue; }
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(253,224,130," + (p.life * .7) + ")";
+      ctx.lineWidth = 2 * p.life + .5; ctx.stroke();
+    }
+
+    // percikan & jejak
+    for (var j = sparks.length - 1; j >= 0; j--) {
+      var s = sparks[j];
+      s.x += s.vx; s.y += s.vy; if (s.g) s.vy += s.g; s.vx *= .98;
+      s.life -= s.decay;
+      if (s.life <= 0) { sparks.splice(j, 1); continue; }
+      ctx.globalAlpha = s.life;
+      ctx.shadowBlur = 12; ctx.shadowColor = s.color; ctx.fillStyle = s.color;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.size * (s.trail ? s.life : 1), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+  </script>
+</body>
+</html>
