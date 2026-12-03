@@ -5,7 +5,11 @@ from flask import Flask, render_template, request, redirect, url_for, session, f
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "sira-porto-uts-2026-secret")
-DB_NAME = "portfolio.db"
+
+if os.environ.get("VERCEL"):
+    DB_NAME = "/tmp/portfolio.db"
+else:
+    DB_NAME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "portfolio.db")
 
 ADMIN_USER = "sira"
 ADMIN_PASS = "uts2026"
