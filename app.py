@@ -10,10 +10,9 @@ app = Flask(
     static_folder=os.path.join(BASE_DIR, "static"),
 )
 
-if os.environ.get("VERCEL"):
-    DB_NAME = "/tmp/portfolio.db"
-else:
-    DB_NAME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "portfolio.db")
+app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)
+
+DB_NAME = os.path.join(BASE_DIR, "portfolio.db")
 
 ADMIN_USER = "sira"
 ADMIN_PASS = "uts2026"
@@ -185,6 +184,7 @@ def index():
         projects=projects,
         education=education
     )
+
 
 
 # ================= AUTH ROUTES =================
